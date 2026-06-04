@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كنز الموجات 🌊</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+:root {
+  --dark:#0d1b2a; --mid:#1b2e44; --card:#162032;
+  --teal:#00bfa5; --teal2:#00897b;
+  --gold:#ffb300; --gold2:#e65100;
+  --purple:#7c4dff; --purple2:#4527a0;
+  --green:#43a047; --green2:#2e7d32;
+  --red:#e53935; --amber:#ffa000;
+  --cyan:#00e5ff; --lime:#76ff03;
+  --gray:#b0bec5; --border:#2a4060;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Tajawal',sans-serif;background:var(--dark);color:#fff;min-height:100vh;overflow-x:hidden;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 31px,rgba(0,191,165,.03) 32px),
+  repeating-linear-gradient(90deg,transparent,transparent 31px,rgba(0,191,165,.03) 32px);}
+
+.screen{display:none;min-height:100vh;flex-direction:column;align-items:center;}
+.screen.active{display:flex;}
+
+.stars-bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:twinkle 3s infinite alternate;}
+@keyframes twinkle{from{opacity:.2}to{opacity:1}}
+
+/* ── INTRO ── */
+#intro{justify-content:center;padding:20px 16px;}
+.intro-wrap{position:relative;z-index:1;text-align:center;max-width:540px;width:100%;}
+.logo{font-size:clamp(1.8rem,7vw,3rem);font-weight:900;color:var(--teal);
+  text-shadow:0 0 30px rgba(0,191,165,.6),4px 4px 0 #000;
+  animation:glow 2s ease-in-out infinite alternate;margin-bottom:6px;}
+@keyframes glow{from{text-shadow:0 0 20px rgba(0,191,165,.4),4px 4px 0 #000;}
+  to{text-shadow:0 0 50px rgba(0,191,165,.9),4px 4px 0 #000;}}
+.logo-sub{font-size:1rem;color:var(--gold);font-weight:700;margin-bottom:20px;}
+.mc-icon{font-size:3.5rem;animation:float 3s ease-in-out infinite;display:block;margin:10px auto;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.icard{background:var(--card);border:2px solid var(--teal);border-radius:12px;
+  padding:18px;margin:12px 0;box-shadow:0 8px 24px rgba(0,191,165,.15);}
+.icard h3{color:var(--gold);font-size:.95rem;margin-bottom:10px;font-weight:900;}
+.lvl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.lvl-pill{padding:9px 12px;border-radius:8px;font-size:.82rem;font-weight:700;
+  display:flex;align-items:center;gap:7px;border:1.5px solid;}
+.lvl-pill.g{border-color:var(--green);background:rgba(67,160,71,.15);color:var(--lime);}
+.lvl-pill.t{border-color:var(--teal);background:rgba(0,191,165,.12);color:var(--teal);}
+.lvl-pill.a{border-color:var(--amber);background:rgba(255,160,0,.12);color:var(--gold);}
+.lvl-pill.p{border-color:var(--purple);background:rgba(124,77,255,.15);color:#ce93d8;}
+.name-input-wrap{position:relative;margin-bottom:6px;}
+.name-input{width:100%;padding:13px 16px;border-radius:10px;border:2px solid var(--teal);
+  background:#0f1e30;color:#fff;font-size:1rem;font-weight:700;font-family:'Tajawal',sans-serif;
+  text-align:right;outline:none;transition:all .2s;}
+.name-input:focus{border-color:var(--gold);box-shadow:0 0 16px rgba(255,179,0,.25);}
+.name-input::placeholder{color:var(--gray);}
+.name-error{color:var(--red);font-size:.82rem;margin-top:5px;display:none;font-weight:700;}
+.name-error.show{display:block;}
+.btn-start{display:block;width:100%;padding:14px;border-radius:10px;font-size:1.1rem;font-weight:900;
+  cursor:pointer;border:none;font-family:'Tajawal',sans-serif;margin-top:10px;
+  background:linear-gradient(135deg,var(--teal2),var(--teal));color:#fff;
+  box-shadow:0 6px 20px rgba(0,191,165,.4);transition:all .2s;}
+.btn-start:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,191,165,.6);}
+/* player name banner in results */
+.player-banner{background:linear-gradient(135deg,var(--purple2),var(--purple));
+  border-radius:12px;padding:14px 20px;margin:12px 0;
+  border:2px solid var(--purple);box-shadow:0 4px 20px rgba(124,77,255,.3);}
+.player-banner .player-label{font-size:.78rem;color:#ce93d8;margin-bottom:4px;}
+.player-banner .player-name{font-size:1.5rem;font-weight:900;color:#fff;
+  text-shadow:0 2px 8px rgba(0,0,0,.4);}
+
+
+/* ── CREDIT FOOTER ── */
+.credit-footer{
+  text-align:center;padding:10px 16px 14px;
+  font-size:.72rem;color:var(--gray);margin-top:auto;position:relative;z-index:1;
+  border-top:1px solid var(--border);width:100%;
+}
+.credit-footer strong{color:var(--teal);}
+/* ── SOUND TOGGLE ── */
+.sound-toggle{position:fixed;bottom:16px;left:16px;z-index:9999;
+  background:var(--card);border:1.5px solid var(--border);border-radius:50%;
+  width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;cursor:pointer;transition:all .2s;box-shadow:0 4px 12px rgba(0,0,0,.4);}
+.sound-toggle:hover{border-color:var(--teal);transform:scale(1.1);}
+/* ── CONFETTI CANVAS ── */
+#confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:500;}
+
+/* ── GAME ── */
+#game{padding:0;justify-content:flex-start;align-items:stretch;}
+.topbar{background:var(--mid);border-bottom:2px solid var(--border);
+  padding:10px 14px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:8px;}
+.game-title-small{font-size:.9rem;font-weight:900;color:var(--teal);}
+.stats-row{display:flex;gap:7px;flex-wrap:wrap;}
+.sbadge{background:var(--card);border:1.5px solid var(--border);border-radius:8px;
+  padding:4px 10px;font-size:.82rem;font-weight:700;display:flex;align-items:center;gap:4px;}
+.sbadge.gold{border-color:var(--gold);color:var(--gold);}
+.sbadge.red{border-color:var(--red);color:var(--red);}
+.sbadge.teal{border-color:var(--teal);color:var(--teal);}
+.prog-wrap{padding:8px 14px;background:var(--mid);border-bottom:1px solid var(--border);}
+.prog-bar{height:7px;background:var(--border);border-radius:4px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--teal2),var(--teal));
+  border-radius:4px;transition:width .5s ease;}
+.prog-lbl{font-size:.72rem;color:var(--gray);margin-top:4px;text-align:center;}
+.lvl-hdr{margin:14px;background:var(--card);border-radius:12px;border:2px solid;padding:12px 16px;text-align:center;}
+.lvl-hdr h2{font-size:1.2rem;font-weight:900;margin-bottom:3px;}
+.lvl-hdr p{font-size:.82rem;color:var(--gray);}
+.tools{display:flex;gap:7px;margin:0 14px 10px;flex-wrap:wrap;}
+.tool-btn{padding:7px 12px;border-radius:8px;border:1.5px solid var(--border);
+  background:var(--card);cursor:pointer;font-size:.78rem;font-weight:700;
+  color:var(--gray);transition:all .2s;font-family:'Tajawal',sans-serif;display:flex;align-items:center;gap:4px;}
+.tool-btn:hover:not(:disabled){border-color:var(--purple);color:var(--purple);background:rgba(124,77,255,.1);}
+.tool-btn:disabled{opacity:.35;cursor:not-allowed;}
+.tcost{color:var(--gold);font-size:.72rem;}
+.q-wrap{padding:0 14px 14px;}
+.q-card{background:var(--card);border:2px solid var(--border);border-radius:14px;
+  padding:18px;box-shadow:0 4px 20px rgba(0,0,0,.3);}
+.q-num{font-size:.75rem;color:var(--gray);margin-bottom:7px;}
+.q-text{font-size:1rem;font-weight:700;line-height:1.65;margin-bottom:14px;}
+.q-formula{background:#0a1520;border:1px solid var(--cyan);border-radius:8px;
+  padding:8px 14px;margin:8px 0 14px;text-align:center;
+  font-size:1.1rem;color:var(--cyan);font-family:monospace;letter-spacing:1px;}
+.choices{display:flex;flex-direction:column;gap:9px;}
+.choice{padding:12px 14px;border-radius:10px;border:2px solid var(--border);
+  background:#0f1e30;cursor:pointer;font-size:.92rem;font-weight:700;
+  transition:all .2s;text-align:right;display:flex;align-items:center;gap:9px;
+  font-family:'Tajawal',sans-serif;color:#fff;width:100%;}
+.choice:hover:not(:disabled){border-color:var(--teal);background:rgba(0,191,165,.1);transform:translateX(-3px);}
+.choice.correct{border-color:var(--green)!important;background:rgba(67,160,71,.22)!important;animation:cpop .35s ease;}
+.choice.wrong{border-color:var(--red)!important;background:rgba(229,57,53,.18)!important;animation:shake .35s ease;}
+@keyframes cpop{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+@keyframes shake{0%,100%{transform:translateX(0)}30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}
+.choice:disabled{cursor:not-allowed;}
+.cletter{background:var(--border);border-radius:5px;width:26px;height:26px;
+  display:flex;align-items:center;justify-content:center;font-size:.78rem;flex-shrink:0;font-weight:900;}
+.feedback{margin-top:12px;padding:12px 14px;border-radius:10px;
+  font-size:.88rem;font-weight:700;line-height:1.55;display:none;}
+.feedback.correct{background:rgba(67,160,71,.18);border:1.5px solid var(--green);color:#a5d6a7;display:block;}
+.feedback.wrong{background:rgba(229,57,53,.13);border:1.5px solid var(--red);color:#ef9a9a;display:block;}
+.feedback.hint{background:rgba(124,77,255,.13);border:1.5px solid var(--purple);color:#ce93d8;display:block;}
+.feedback.skip{background:rgba(255,160,0,.1);border:1.5px solid var(--amber);color:var(--gold);display:block;}
+.btn-next{background:linear-gradient(135deg,var(--teal2),var(--teal));color:#fff;
+  margin:12px 14px;border-radius:10px;padding:12px;font-size:.95rem;font-weight:900;
+  cursor:pointer;border:none;width:calc(100% - 28px);display:none;font-family:'Tajawal',sans-serif;transition:all .2s;}
+.btn-next.show{display:block;}
+.btn-next:hover{opacity:.9;transform:translateY(-2px);}
+
+/* ── LEVEL COMPLETE ── */
+#lvl-complete{justify-content:center;padding:24px 18px;text-align:center;}
+.complete-wrap{max-width:460px;width:100%;z-index:1;position:relative;}
+.trophy{font-size:5rem;animation:bounce 1s ease infinite alternate;display:block;margin-bottom:10px;}
+@keyframes bounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-14px) scale(1.08)}}
+.complete-title{font-size:1.8rem;font-weight:900;color:var(--gold);margin-bottom:6px;
+  text-shadow:0 0 20px rgba(255,179,0,.4);}
+.complete-sub{color:var(--gray);font-size:.88rem;margin-bottom:16px;}
+.stars-row{display:flex;justify-content:center;gap:8px;margin:10px 0;}
+.star-icon{font-size:2rem;animation:spop .4s ease forwards;opacity:0;transform:scale(0);}
+@keyframes spop{to{opacity:1;transform:scale(1)}}
+.rew-card{background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:18px;margin:14px 0;}
+.rew-card h3{color:var(--gold);margin-bottom:12px;font-size:.95rem;font-weight:900;}
+.rew-row{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;}
+.rew-item{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.rew-icon{font-size:2rem;animation:float 2.5s ease-in-out infinite;}
+.rew-label{font-size:.75rem;color:var(--gray);}
+.rew-val{font-size:1.05rem;font-weight:900;color:var(--gold);}
+.btn-continue{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;
+  border:none;border-radius:10px;padding:13px 32px;font-size:.95rem;font-weight:900;
+  cursor:pointer;font-family:'Tajawal',sans-serif;margin-top:8px;
+  box-shadow:0 6px 20px rgba(255,179,0,.35);width:100%;transition:all .2s;}
+.btn-continue:hover{transform:translateY(-3px);}
+
+/* ── RESULTS ── */
+#results{justify-content:center;padding:24px 18px;text-align:center;}
+.results-wrap{max-width:460px;width:100%;z-index:1;position:relative;}
+.res-emoji{font-size:5rem;margin-bottom:8px;display:block;}
+.res-title{font-size:1.9rem;font-weight:900;margin-bottom:5px;}
+.res-sub{color:var(--gray);font-size:.85rem;margin-bottom:16px;}
+.score-big{font-size:3.5rem;font-weight:900;color:var(--gold);
+  text-shadow:0 0 30px rgba(255,179,0,.5);animation:glow2 2s ease infinite alternate;}
+@keyframes glow2{from{text-shadow:0 0 10px rgba(255,179,0,.3)}to{text-shadow:0 0 40px rgba(255,179,0,.8)}}
+.grade-badge{padding:9px 22px;border-radius:30px;font-weight:900;display:inline-block;margin:10px 0;font-size:.95rem;}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0;}
+.res-stat{background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:12px;}
+.res-stat .val{font-size:1.5rem;font-weight:900;color:var(--teal);}
+.res-stat .lbl{font-size:.75rem;color:var(--gray);margin-top:3px;}
+.btn-retry{background:var(--mid);border:2px solid var(--teal);color:var(--teal);
+  border-radius:10px;padding:11px 20px;font-size:.9rem;font-weight:900;
+  cursor:pointer;font-family:'Tajawal',sans-serif;margin:5px;width:calc(100% - 10px);transition:all .2s;}
+.btn-retry:hover{background:rgba(0,191,165,.12);}
+.btn-home{border-color:var(--gold);color:var(--gold);}
+.btn-home:hover{background:rgba(255,179,0,.1);}
+
+/* ── PARTICLES ── */
+.particle{position:fixed;pointer-events:none;font-size:1.4rem;z-index:9999;
+  animation:prise 1.5s ease forwards;}
+@keyframes prise{from{opacity:1;transform:translateY(0) scale(1)}
+  to{opacity:0;transform:translateY(-110px) scale(.5)}}
+
+@media(max-width:420px){
+  .logo{font-size:1.7rem;}
+  .lvl-grid{grid-template-columns:1fr;}
+  .res-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="stars-bg" id="stars"></div>
+
+<!-- ═══════ INTRO ═══════ -->
+<div class="screen active" id="intro">
+  <div class="intro-wrap">
+    <span class="mc-icon">⛏️</span>
+    <h1 class="logo">كنز الموجات</h1>
+    <p class="logo-sub">🌊 تعلّم • تحدّ • اكسب • العب 🎮</p>
+
+    <div class="icard">
+      <h3>👤 أدخل اسمك أولاً</h3>
+      <div class="name-input-wrap">
+        <input class="name-input" id="player-name-input" type="text" maxlength="30" placeholder="اكتب اسمك هنا..." />
+      </div>
+      <div class="name-error" id="name-error">⚠️ من فضلك أدخل اسمك قبل البدء!</div>
+    </div>
+      <p style="font-size:.85rem;color:var(--gray);line-height:1.7;">
+        لعبة تعليمية لدرس <strong style="color:var(--teal)">الموجات وموجات الصوت والضوء</strong>
+        — الصف الثاني متوسط. أجب على الأسئلة واجمع النقاط والجواهر!
+      </p>
+    </div>
+
+    <div class="icard">
+      <h3>🗺️ مراحل اللعبة الأربع</h3>
+      <div class="lvl-grid">
+        <div class="lvl-pill g">⛏️ منجم التعلّم</div>
+        <div class="lvl-pill t">📚 كهف التدريب</div>
+        <div class="lvl-pill a">⚔️ ساحة التحدي</div>
+        <div class="lvl-pill p">👑 برج القمة</div>
+      </div>
+    </div>
+
+    <div class="icard">
+      <h3>🏆 نظام المكافآت</h3>
+      <div style="display:flex;justify-content:space-around;font-size:.85rem;color:var(--gray);">
+        <div style="text-align:center">🪙<br><span style="color:var(--gold)">نقاط</span></div>
+        <div style="text-align:center">💎<br><span style="color:var(--cyan)">جواهر</span></div>
+        <div style="text-align:center">⭐<br><span style="color:var(--gold)">نجوم</span></div>
+        <div style="text-align:center">🏆<br><span style="color:var(--amber)">ألقاب</span></div>
+      </div>
+      <p style="font-size:.78rem;color:var(--gray);margin-top:10px;text-align:center;">
+        💡 تلميح: 50🪙 &nbsp;|&nbsp; 🗑️ حذف خيارين: 75🪙 &nbsp;|&nbsp; ⏭️ تخطّي: 100🪙
+      </p>
+    </div>
+
+    <button class="btn-start" onclick="startGame()">🎮 ابدأ المغامرة!</button>
+  <div class="credit-footer">💡 فكرة وإعداد: <strong>المعلم عمار العوض</strong> &nbsp;|&nbsp; كنز الموجات 🌊</div>
+  </div>
+</div>
+
+<!-- ═══════ GAME ═══════ -->
+<div class="screen" id="game">
+  <div class="topbar">
+    <span class="game-title-small">⚡ كنز الموجات <span style="font-size:.65rem;color:var(--gray);font-weight:400">| المعلم عمار العوض</span></span>
+    <div class="stats-row">
+      <div class="sbadge teal" id="stat-lvl">⛏️ المنجم</div>
+      <div class="sbadge gold"  id="stat-pts">🪙 500</div>
+      <div class="sbadge gold"  id="stat-gems">💎 0</div>
+      <div class="sbadge red"   id="stat-lives">❤️ 3</div>
+    </div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+    <div class="prog-lbl" id="prog-lbl">السؤال 1 من 5</div>
+  </div>
+
+  <div class="lvl-hdr" id="lvl-hdr" style="border-color:var(--green)">
+    <h2 id="lvl-title">⛏️ منجم التعلّم</h2>
+    <p id="lvl-desc">اقرأ وتعلّم مفاهيم الموجات الأساسية</p>
+  </div>
+
+  <div class="tools">
+    <button class="tool-btn" id="tool-hint" onclick="useHint()">💡 تلميح <span class="tcost">50🪙</span></button>
+    <button class="tool-btn" id="tool-del"  onclick="useDelete()">🗑️ حذف خيارين <span class="tcost">75🪙</span></button>
+    <button class="tool-btn" id="tool-skip" onclick="useSkip()">⏭️ تخطّي <span class="tcost">100🪙</span></button>
+  </div>
+
+  <div class="q-wrap">
+    <div class="q-card">
+      <div class="q-num"    id="q-num">السؤال 1</div>
+      <div class="q-text"   id="q-text"></div>
+      <div class="q-formula" id="q-formula" style="display:none"></div>
+      <div class="choices"  id="choices"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </div>
+
+  <button class="btn-next" id="btn-next" onclick="sfxClick();nextQuestion()">التالي ←</button>
+</div>
+
+<!-- ═══════ LEVEL COMPLETE ═══════ -->
+<div class="screen" id="lvl-complete">
+  <div class="complete-wrap">
+    <span class="trophy" id="trophy">🏆</span>
+    <h2 class="complete-title" id="complete-title">أحسنت!</h2>
+    <p  class="complete-sub"   id="complete-sub">اجتزت المرحلة</p>
+    <div class="stars-row" id="stars-row"></div>
+    <div class="rew-card">
+      <h3>🎁 مكافأتك</h3>
+      <div class="rew-row">
+        <div class="rew-item"><span class="rew-icon">🪙</span><span class="rew-label">نقاط المرحلة</span><span class="rew-val" id="rew-pts">+0</span></div>
+        <div class="rew-item"><span class="rew-icon">💎</span><span class="rew-label">جواهر</span><span class="rew-val" id="rew-gems">+0</span></div>
+        <div class="rew-item"><span class="rew-icon">⭐</span><span class="rew-label">نجوم</span><span class="rew-val" id="rew-stars">★</span></div>
+      </div>
+    </div>
+    <button class="btn-continue" id="btn-continue" onclick="sfxClick();nextLevel()">المرحلة التالية →</button>
+  <div class="credit-footer">💡 فكرة وإعداد: <strong>المعلم عمار العوض</strong> &nbsp;|&nbsp; كنز الموجات 🌊</div>
+  </div>
+</div>
+
+<!-- ═══════ RESULTS ═══════ -->
+<div class="screen" id="results">
+  <div class="results-wrap">
+    <span class="res-emoji" id="res-emoji">🏆</span>
+    <h2 class="res-title" id="res-title">أنهيت اللعبة!</h2>
+    <div class="player-banner">
+      <div class="player-label">🎮 اللاعب</div>
+      <div class="player-name" id="res-player-name">—</div>
+    </div>
+    <p  class="res-sub"   id="res-sub">نتيجتك النهائية</p>
+    <div class="score-big" id="res-score">0</div>
+    <p style="color:var(--gray);font-size:.82rem;margin-bottom:4px;">نقطة</p>
+    <div class="grade-badge" id="res-grade"></div>
+    <div class="res-grid">
+      <div class="res-stat"><div class="val" id="res-correct">0</div><div class="lbl">إجابة صحيحة</div></div>
+      <div class="res-stat"><div class="val" id="res-gems">0💎</div><div class="lbl">جواهر جُمعت</div></div>
+      <div class="res-stat"><div class="val" id="res-acc">0%</div><div class="lbl">دقة الإجابات</div></div>
+      <div class="res-stat"><div class="val" id="res-lvls">4/4</div><div class="lbl">مراحل مكتملة</div></div>
+    </div>
+    <div class="stars-row" id="res-stars"></div>
+    <button class="btn-retry" onclick="restartGame()">🔄 العب مرة أخرى</button>
+    <button class="btn-retry btn-home" onclick="showIntro()">🏠 القائمة الرئيسية</button>
+  <div class="credit-footer">💡 فكرة وإعداد: <strong>المعلم عمار العوض</strong> &nbsp;|&nbsp; كنز الموجات 🌊</div>
+  </div>
+</div>
+
+<!-- ═══════ CONFETTI ═══════ -->
+<canvas id="confetti-canvas"></canvas>
+<!-- ═══════ SOUND TOGGLE ═══════ -->
+<button class="sound-toggle" id="sound-toggle" onclick="toggleSound()" title="تشغيل/إيقاف الصوت">🔊</button>
+
+<script>
+// ══════════════════════════════════
+// DATA
+// ══════════════════════════════════
+const LEVELS = [
+  {
+    name:"⛏️ منجم التعلّم", desc:"الموجات وخصائصها الأساسية",
+    color:"var(--green)", reward:150, icon:"⛏️",
+    questions:[
+      { q:"ما هي الموجات التي يمكنها الانتقال عبر المادة أو الفراغ؟",
+        choices:["الموجات الميكانيكية","الموجات الكهرومغناطيسية","الموجات الطولية","موجات الصوت"],
+        ans:1, hint:"فكّر في ضوء الشمس الذي يصلنا عبر الفراغ",
+        explain:"الموجات الكهرومغناطيسية هي الوحيدة التي تنتقل عبر المادة والفراغ معاً، مثل ضوء الشمس." },
+      { q:"تتكون الموجة الكهرومغناطيسية من جزأين متعامدين هما:",
+        choices:["طولي ومستعرض","كهربائي ومغناطيسي","حراري وضوئي","صوتي وضوئي"],
+        ans:1, hint:"الاسم يدل على مكوّنيها",
+        explain:"الموجة الكهرومغناطيسية تتكون من مجال كهربائي ومجال مغناطيسي متعامدين ومتذبذبين معاً." },
+      { q:"ماذا يحدث للطاقة التي تحملها الموجة كلما زاد ترددها؟",
+        choices:["تقل الطاقة","تزداد الطاقة","تبقى ثابتة","تتلاشى"],
+        ans:1, hint:"العلاقة بين التردد والطاقة طردية",
+        explain:"الطاقة تتناسب طردياً مع التردد: كلما زاد التردد زادت طاقة الموجة." },
+      { q:"وحدة قياس تردد الموجة هي:",
+        choices:["المتر","الديسبل","الهرتز","الثانية"],
+        ans:2, hint:"سُمّيت نسبةً لعالم ألماني",
+        explain:"وحدة التردد هي الهرتز (Hz) وتعني عدد الاهتزازات في الثانية." },
+      { q:"المسافة بين قمتين متتاليتين في الموجة المستعرضة تسمى:",
+        choices:["السعة","الطول الموجي","التردد","السرعة"],
+        ans:1, hint:"يُرمز له بـ λ",
+        explain:"الطول الموجي (λ) هو المسافة بين قمتين أو قاعين متتاليين في الموجة." }
+    ]
+  },
+  {
+    name:"📚 كهف التدريب", desc:"الصوت وخصائصه",
+    color:"var(--teal)", reward:250, icon:"📚",
+    questions:[
+      { q:"تنتقل موجات الصوت بسرعة أكبر في الأوساط:",
+        choices:["الغازية","السائلة","الصلبة","الفراغ"],
+        ans:2, hint:"كلما زاد تماسك جزيئات الوسط زادت سرعة الصوت",
+        explain:"الصوت ينتقل بسرعة أكبر في المواد الصلبة لأن جزيئاتها متقاربة ومتماسكة جداً." },
+      { q:"ما هي الوحدة التي تقاس بها شدة الصوت؟",
+        choices:["الهرتز","الديسبل","النانومتر","متر/ثانية"],
+        ans:1, hint:"اختصاره dB",
+        explain:"شدة الصوت تُقاس بالديسبل (dB). الأصوات التي تتجاوز 120 dB تكون مؤذية للأذن." },
+      { q:"تسمى المنطقة التي تتقارب فيها جزيئات المادة في الموجة الطولية بـ:",
+        choices:["تخلخل","تضاغط","قمة","قاع"],
+        ans:1, hint:"عكسها التخلخل",
+        explain:"التضاغط هو المنطقة التي تتقارب فيها الجزيئات وتزداد الكثافة، والتخلخل حيث تتباعد." },
+      { q:"الأصوات التي تكون شدتها ... ديسبل وأكثر تعتبر مؤذية للإنسان:",
+        choices:["20 dB","50 dB","80 dB","120 dB"],
+        ans:3, hint:"الأصوات القريبة من محركات الطائرات",
+        explain:"الأصوات التي تبلغ 120 ديسبل وأكثر تسبب ألماً وقد تُلحق ضرراً دائماً بالأذن." },
+      { q:"ماذا يسمى تكرار سماع الصوت الناتج عن الانعكاس؟",
+        choices:["الامتصاص","الصدى","الحدة","الضجيج"],
+        ans:1, hint:"ما تسمعه حين تصرخ أمام جبل",
+        explain:"الصدى (Echo) هو انعكاس الصوت عن سطح صلب وعودته إلى المستمع بعد فترة." }
+    ]
+  },
+  {
+    name:"⚔️ ساحة التحدي", desc:"الضوء والانعكاس والطيف الكهرومغناطيسي",
+    color:"var(--amber)", reward:350, icon:"⚔️",
+    questions:[
+      { q:"ينص قانون الانعكاس على أن زاوية السقوط:",
+        choices:["أكبر من زاوية الانعكاس","أصغر من زاوية الانعكاس","تساوي زاوية الانعكاس","ضعف زاوية الانعكاس"],
+        ans:2, hint:"العلاقة بينهما بسيطة جداً",
+        explain:"قانون الانعكاس: زاوية السقوط = زاوية الانعكاس، وكلتاهما تُقاسان من العمود المُقام." },
+      { q:"أي من الموجات التالية تستخدم في أجهزة التحكم عن بعد (الريموت)؟",
+        choices:["موجات الراديو","الأشعة السينية","الموجات تحت الحمراء","الضوء المرئي"],
+        ans:2, hint:"تشعر بدفئها حين تقترب من مصدر حرارة",
+        explain:"الموجات تحت الحمراء (Infrared) تُستخدم في أجهزة التحكم عن بُعد لنقل الإشارات." },
+      { q:"ما هي أقصر موجات الطيف الكهرومغناطيسي وأعلاها تردداً وطاقة؟",
+        choices:["موجات الميكروويف","أشعة جاما","الأشعة فوق البنفسجية","الضوء المرئي"],
+        ans:1, hint:"تنبعث من النوى المشعة",
+        explain:"أشعة جاما (γ) هي أقصر موجات الطيف الكهرومغناطيسي وأعلاها تردداً وطاقةً وأكثرها خطورة." },
+      { q:"سرعة الضوء في الفراغ تساوي تقريباً:",
+        formula:"c = 3 × 10⁸ م/ث",
+        choices:["340 م/ث","300,000 كم/ث","1,500 م/ث","300 م/ث"],
+        ans:1, hint:"300 ألف كيلومتر في الثانية",
+        explain:"سرعة الضوء في الفراغ c ≈ 3×10⁸ م/ث أي 300,000 كيلومتر في كل ثانية." },
+      { q:"أي نوع من الموجات يستخدم في تصوير العظام المصابة؟",
+        choices:["موجات الراديو","الأشعة السينية (X-ray)","الضوء المرئي","الموجات تحت الحمراء"],
+        ans:1, hint:"اختراق العظام والأنسجة",
+        explain:"الأشعة السينية (X-ray) تخترق الأنسجة اللينة وتُعكس عن العظام فتُستخدم في التصوير الطبي." }
+    ]
+  },
+  {
+    name:"👑 برج القمة", desc:"العيون والضوء والمراجعة الشاملة",
+    color:"var(--purple)", reward:500, icon:"👑",
+    questions:[
+      { q:"لماذا نرى القمر بالرغم من وجود فراغ بين الأرض والقمر؟",
+        choices:["لأن القمر يصدر صوتاً يصل إلينا","لأن ضوء القمر موجة كهرومغناطيسية","لأن القمر يقع داخل الغلاف الجوي","لأن المسافة بينهما قصيرة جداً"],
+        ans:1, hint:"أي نوع الموجات لا يحتاج وسطاً مادياً؟",
+        explain:"نرى القمر لأن الضوء المنعكس عنه موجة كهرومغناطيسية تنتقل في الفراغ حتى تصل عيوننا." },
+      { q:"في حالة قصر النظر، أين تتكوّن صورة الأجسام البعيدة؟",
+        choices:["على الشبكية","خلف الشبكية","أمام الشبكية","على العدسة"],
+        ans:2, hint:"قبل أن تصل للشبكية",
+        explain:"في قصر النظر تتكوّن الصورة أمام الشبكية لأن العدسة أو مقلة العين أطول من الطبيعي." },
+      { q:"الخلايا في شبكية العين الحساسة للضوء الخافت هي:",
+        choices:["المخاريط","العصي","العدسات","الأعصاب البصرية"],
+        ans:1, hint:"شكلها يشبه العصا",
+        explain:"العصي (Rods) حساسة للضوء الخافت وترى باللون الرمادي، أما المخاريط فتميّز الألوان وتحتاج ضوءاً أقوى." },
+      { q:"يستخدم الطبيب عدسات ... لمعالجة طول النظر:",
+        choices:["مقعرة","محدبة","مسطحة","أسطوانية"],
+        ans:1, hint:"تجمع الضوء قبل دخوله للعين",
+        explain:"عدسة محدبة (مجمّعة) تُستخدم لتصحيح طول النظر لأنها تُقرّب نقطة تجمع الضوء إلى الشبكية." },
+      { q:"أيٌّ من الموجات التالية ليس من أنواع الموجات الكهرومغناطيسية؟",
+        choices:["موجات الراديو","موجات الصوت","الأشعة تحت الحمراء","الضوء المرئي"],
+        ans:1, hint:"أيٌّها يحتاج وسطاً مادياً للانتشار؟",
+        explain:"موجات الصوت ميكانيكية تحتاج وسطاً مادياً، وليست كهرومغناطيسية. الباقي جميعها كهرومغناطيسية." }
+    ]
+  }
+];
+// ══════════════════════════════════
+// STATE
+// ══════════════════════════════════
+let S = { lvl:0, q:0, pts:500, gems:0, lives:3, correct:0, total:0, hintUsed:false, answered:false, lvlCorrect:0, lvlTotal:0 };
+
+// ══════════════════════════════════
+// STARS
+// ══════════════════════════════════
+(()=>{
+  const c=document.getElementById('stars');
+  for(let i=0;i<70;i++){
+    const s=document.createElement('div'); s.className='star';
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*4}s;animation-duration:${2+Math.random()*3}s;opacity:${Math.random()*.6+.1}`;
+    c.appendChild(s);
+  }
+})();
+
+// ══════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+function showIntro(){ show('intro'); }
+function startGame(){
+  const nameInput=document.getElementById('player-name-input');
+  const nameErr=document.getElementById('name-error');
+  const name=nameInput.value.trim();
+  if(!name){ nameErr.className='name-error show'; nameInput.focus(); return; }
+  nameErr.className='name-error';
+  S={lvl:0,q:0,pts:500,gems:0,lives:3,correct:0,total:0,hintUsed:false,answered:false,lvlCorrect:0,lvlTotal:0,playerName:name};
+  sfxStart();
+  show('game'); loadLevel(); renderQ();
+}
+function restartGame(){ startGame(); }
+
+// ══════════════════════════════════
+// LEVEL SETUP
+// ══════════════════════════════════
+function loadLevel(){
+  const lv=LEVELS[S.lvl];
+  document.getElementById('lvl-title').textContent=lv.name;
+  document.getElementById('lvl-desc').textContent=lv.desc;
+  document.getElementById('lvl-hdr').style.borderColor=lv.color;
+  document.getElementById('stat-lvl').textContent=lv.icon+' '+lv.name.replace(/[⛏️📚⚔️👑]\s*/u,'').trim();
+  S.hintUsed=false; S.lvlCorrect=0; S.lvlTotal=0;
+}
+
+// ══════════════════════════════════
+// RENDER QUESTION
+// ══════════════════════════════════
+function renderQ(){
+  const lv=LEVELS[S.lvl]; const qd=lv.questions[S.q];
+  S.answered=false;
+  const tot=lv.questions.length;
+  document.getElementById('prog').style.width=(S.q/tot*100)+'%';
+  document.getElementById('prog-lbl').textContent=`السؤال ${S.q+1} من ${tot} — المرحلة ${S.lvl+1}/4`;
+  document.getElementById('q-num').textContent=`السؤال ${S.q+1}`;
+  document.getElementById('q-text').textContent=qd.q;
+  const fEl=document.getElementById('q-formula');
+  if(qd.formula){fEl.textContent=qd.formula;fEl.style.display='block';}else{fEl.style.display='none';}
+  const cWrap=document.getElementById('choices'); cWrap.innerHTML='';
+  ['أ','ب','ج','د'].forEach((l,i)=>{
+    const btn=document.createElement('button'); btn.className='choice';
+    btn.innerHTML=`<span class="cletter">${l}</span>${qd.choices[i]}`;
+    btn.onclick=()=>doAnswer(i,btn,qd);
+    cWrap.appendChild(btn);
+  });
+  const fb=document.getElementById('feedback'); fb.className='feedback'; fb.textContent='';
+  document.getElementById('btn-next').className='btn-next';
+  S.hintUsed=false; updateTools(); updateStats();
+}
+
+// ══════════════════════════════════
+// ANSWER
+// ══════════════════════════════════
+function doAnswer(idx,btn,qd){
+  if(S.answered) return;
+  S.answered=true; S.total++; S.lvlTotal++;
+  document.querySelectorAll('.choice').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('feedback');
+  if(idx===qd.ans){
+    btn.classList.add('correct');
+    const pts=10+(S.hintUsed?0:5); S.pts+=pts; S.correct++; S.lvlCorrect++;
+    sfxCorrect();
+    if(S.correct%2===0){S.gems++;spawnParticle('💎');sfxGem();launchGemBurst();}else{sfxCoin();}
+    spawnParticle('🪙');
+    fb.className='feedback correct';
+    fb.innerHTML=`✅ <strong>إجابة صحيحة! +${pts} نقطة</strong><br><span style="font-weight:400">${qd.explain}</span>`;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.choice')[qd.ans].classList.add('correct');
+    S.lives=Math.max(0,S.lives-1);
+    sfxWrong();
+    fb.className='feedback wrong';
+    fb.innerHTML=`❌ <strong>إجابة خاطئة!</strong><br><span style="font-weight:400">${qd.explain}</span>`;
+  }
+  document.getElementById('btn-next').className='btn-next show';
+  updateStats(); updateTools();
+}
+
+// ══════════════════════════════════
+// NEXT
+// ══════════════════════════════════
+function nextQuestion(){
+  S.q++;
+  if(S.q>=LEVELS[S.lvl].questions.length) showLevelComplete();
+  else renderQ();
+}
+function nextLevel(){
+  S.lvl++;
+  if(S.lvl>=LEVELS.length) showResults();
+  else { S.q=0; show('game'); loadLevel(); renderQ(); }
+}
+
+// ══════════════════════════════════
+// LEVEL COMPLETE
+// ══════════════════════════════════
+function showLevelComplete(){
+  const lv=LEVELS[S.lvl];
+  const acc=S.lvlTotal?Math.round(S.lvlCorrect/S.lvlTotal*100):0;
+  const stars=acc>=90?3:acc>=60?2:1;
+  const gemsEarned=Math.floor(S.lvlCorrect/2);
+  S.pts+=lv.reward; S.gems+=gemsEarned;
+
+  document.getElementById('trophy').textContent=stars===3?'🏆':stars===2?'🥈':'🥉';
+  document.getElementById('complete-title').textContent=stars===3?'🌟 رائع! اجتزت المرحلة!':stars===2?'👍 أحسنت!':'💪 اجتزت المرحلة!';
+  document.getElementById('complete-sub').textContent=`دقتك: ${acc}% — ${S.lvlCorrect}/${S.lvlTotal} إجابة صحيحة`;
+  document.getElementById('rew-pts').textContent='+'+lv.reward;
+  document.getElementById('rew-gems').textContent='+'+gemsEarned;
+
+  const sr=document.getElementById('stars-row'); sr.innerHTML='';
+  for(let i=0;i<3;i++){
+    const s=document.createElement('span'); s.className='star-icon';
+    s.textContent=i<stars?'⭐':'☆'; s.style.color=i<stars?'var(--gold)':'var(--gray)';
+    s.style.animationDelay=(i*.2)+'s'; sr.appendChild(s);
+  }
+  document.getElementById('rew-stars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+
+  const btn=document.getElementById('btn-continue');
+  if(S.lvl===LEVELS.length-1) btn.textContent='🏆 عرض النتيجة النهائية';
+  else btn.textContent='انتقل إلى '+LEVELS[S.lvl+1].name+' →';
+
+  sfxLevelUp();
+  launchConfetti(80);
+  show('lvl-complete');
+}
+
+// ══════════════════════════════════
+// RESULTS
+// ══════════════════════════════════
+function showResults(){
+  const totalQ=LEVELS.reduce((a,l)=>a+l.questions.length,0);
+  const acc=totalQ?Math.round(S.correct/totalQ*100):0;
+  const grade=S.pts>=2000?'🥇 خبير الموجات':S.pts>=1300?'🥈 متقدم':S.pts>=800?'🥉 جيد':'📚 راجع الدرس';
+  const gcolor=S.pts>=2000?'background:rgba(255,179,0,.18);border:2px solid var(--gold);color:var(--gold)':
+    S.pts>=1300?'background:rgba(0,191,165,.15);border:2px solid var(--teal);color:var(--teal)':
+    'background:rgba(124,77,255,.15);border:2px solid var(--purple);color:#ce93d8';
+
+  document.getElementById('res-player-name').textContent=S.playerName||'—';
+  document.getElementById('res-emoji').textContent=S.pts>=2000?'🏆':S.pts>=1300?'🌟':'💪';
+  document.getElementById('res-title').textContent='أنهيت المغامرة يا '+S.playerName+'!';
+  document.getElementById('res-sub').textContent='نتيجتك النهائية في كنز الموجات';
+  document.getElementById('res-score').textContent=S.pts;
+  const gb=document.getElementById('res-grade'); gb.textContent=grade; gb.style.cssText=gcolor+';padding:9px 22px;border-radius:30px;font-weight:900;font-size:.95rem;';
+  document.getElementById('res-correct').textContent=S.correct;
+  document.getElementById('res-gems').textContent=S.gems+'💎';
+  document.getElementById('res-acc').textContent=acc+'%';
+  document.getElementById('res-lvls').textContent='4/4';
+
+  const rs=document.getElementById('res-stars'); rs.innerHTML='';
+  const ts=S.pts>=2000?3:S.pts>=1300?2:1;
+  for(let i=0;i<3;i++){
+    const s=document.createElement('span'); s.className='star-icon';
+    s.textContent=i<ts?'⭐':'☆'; s.style.color=i<ts?'var(--gold)':'var(--gray)';
+    s.style.animationDelay=(i*.25)+'s'; rs.appendChild(s);
+  }
+  sfxVictory();
+  setTimeout(()=>launchConfetti(150),300);
+  setTimeout(()=>launchConfetti(100),1200);
+  show('results');
+}
+
+// ══════════════════════════════════
+// TOOLS
+// ══════════════════════════════════
+function useHint(){
+  if(S.pts<50||S.answered||S.hintUsed) return;
+  sfxHint();
+  const qd=LEVELS[S.lvl].questions[S.q]; S.pts-=50; S.hintUsed=true;
+  const fb=document.getElementById('feedback');
+  fb.className='feedback hint';
+  fb.innerHTML='💡 <strong>تلميح:</strong> '+qd.hint;
+  updateStats(); updateTools();
+}
+function useDelete(){
+  if(S.pts<75||S.answered) return;
+  S.pts-=75;
+  const ans=LEVELS[S.lvl].questions[S.q].ans;
+  const btns=Array.from(document.querySelectorAll('.choice'));
+  let removed=0;
+  [...btns].sort(()=>Math.random()-.5).forEach(btn=>{
+    if(removed>=2) return;
+    const i=btns.indexOf(btn);
+    if(i!==ans&&!btn.disabled){btn.style.opacity='.2';btn.disabled=true;removed++;}
+  });
+  document.getElementById('tool-del').disabled=true;
+  updateStats(); updateTools();
+}
+function useSkip(){
+  if(S.pts<100||S.answered) return;
+  sfxSkip();
+  S.pts-=100; S.answered=true; S.total++; S.lvlTotal++;
+  document.querySelectorAll('.choice').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('feedback');
+  fb.className='feedback skip';
+  fb.innerHTML='⏭️ تم تخطّي السؤال.';
+  document.getElementById('btn-next').className='btn-next show';
+  updateStats(); updateTools();
+}
+function updateTools(){
+  document.getElementById('tool-hint').disabled=S.pts<50||S.answered||S.hintUsed;
+  document.getElementById('tool-del').disabled=S.pts<75||S.answered;
+  document.getElementById('tool-skip').disabled=S.pts<100||S.answered;
+}
+
+// ══════════════════════════════════
+// STATS
+// ══════════════════════════════════
+function updateStats(){
+  document.getElementById('stat-pts').textContent='🪙 '+S.pts;
+  document.getElementById('stat-gems').textContent='💎 '+S.gems;
+  document.getElementById('stat-lives').textContent='❤️ '+S.lives;
+}
+
+// ══════════════════════════════════
+// PARTICLES
+// ══════════════════════════════════
+function spawnParticle(e){
+  const p=document.createElement('div'); p.className='particle'; p.textContent=e;
+  p.style.cssText=`left:${25+Math.random()*50}%;bottom:140px;`;
+  document.body.appendChild(p); setTimeout(()=>p.remove(),1600);
+}
+
+// ══════════════════════════════════
+// SOUND ENGINE (Web Audio API)
+// ══════════════════════════════════
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+let soundEnabled = true;
+
+function toggleSound(){
+  soundEnabled = !soundEnabled;
+  document.getElementById('sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+}
+
+function resumeAC(){ if(AC.state==='suspended') AC.resume(); }
+
+function playTone(freq, type, duration, vol=0.3, delay=0){
+  if(!soundEnabled) return;
+  resumeAC();
+  const o = AC.createOscillator();
+  const g = AC.createGain();
+  o.connect(g); g.connect(AC.destination);
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, AC.currentTime+delay);
+  g.gain.linearRampToValueAtTime(vol, AC.currentTime+delay+0.01);
+  g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+delay+duration);
+  o.start(AC.currentTime+delay);
+  o.stop(AC.currentTime+delay+duration+0.05);
+}
+
+function playNoise(duration, vol=0.15, delay=0){
+  if(!soundEnabled) return;
+  resumeAC();
+  const buf = AC.createBuffer(1, AC.sampleRate*duration, AC.sampleRate);
+  const data = buf.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i] = Math.random()*2-1;
+  const src = AC.createBufferSource();
+  src.buffer = buf;
+  const g = AC.createGain();
+  src.connect(g); g.connect(AC.destination);
+  g.gain.setValueAtTime(vol, AC.currentTime+delay);
+  g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+delay+duration);
+  src.start(AC.currentTime+delay);
+}
+
+// ── SOUND EFFECTS ──────────────────────────────────────────────────────────
+function sfxCorrect(){
+  // Rising gem-collect chime
+  [523,659,784,1047].forEach((f,i)=> playTone(f,'sine',0.18,0.25,i*0.07));
+}
+
+function sfxWrong(){
+  // Low buzzer
+  playTone(180,'sawtooth',0.15,0.3);
+  playTone(120,'square',0.25,0.2,0.12);
+  playNoise(0.1,0.1,0.12);
+}
+
+function sfxGem(){
+  // Sparkling gem sound
+  [1047,1319,1568,2093].forEach((f,i)=> playTone(f,'sine',0.12,0.18,i*0.05));
+  playTone(2637,'sine',0.2,0.1,0.22);
+}
+
+function sfxCoin(){
+  // Coin ping
+  playTone(880,'sine',0.08,0.2);
+  playTone(1320,'sine',0.12,0.15,0.06);
+}
+
+function sfxLevelUp(){
+  // Fanfare ascending
+  const melody = [523,587,659,698,784,880,988,1047];
+  melody.forEach((f,i)=> playTone(f,'sine',0.22,0.28,i*0.08));
+  setTimeout(()=>{ playTone(1047,'sine',0.5,0.35); }, melody.length*80+80);
+}
+
+function sfxClick(){
+  playTone(440,'sine',0.05,0.12);
+}
+
+function sfxStart(){
+  // Adventure start jingle
+  [262,330,392,523,659,784].forEach((f,i)=> playTone(f,'triangle',0.25,0.3,i*0.1));
+}
+
+function sfxVictory(){
+  // Big victory fanfare
+  const notes = [523,523,523,415,523,784,740];
+  const durs  = [0.2,0.2,0.2,0.15,0.4,0.4,0.6];
+  let t=0;
+  notes.forEach((f,i)=>{
+    playTone(f,'sine',durs[i],0.4,t);
+    if(i===notes.length-1) playTone(f*2,'sine',durs[i],0.2,t);
+    t+=durs[i]+0.04;
+  });
+}
+
+function sfxHint(){
+  playTone(660,'sine',0.1,0.15);
+  playTone(880,'sine',0.15,0.12,0.1);
+}
+
+function sfxSkip(){
+  [440,330,220].forEach((f,i)=>playTone(f,'triangle',0.1,0.15,i*0.07));
+}
+
+// ══════════════════════════════════
+// CONFETTI ENGINE
+// ══════════════════════════════════
+const canvas = document.getElementById('confetti-canvas');
+const ctx2 = canvas.getContext('2d');
+let confettiPieces = [];
+let confettiRunning = false;
+
+function resizeCanvas(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function launchConfetti(count=120){
+  confettiPieces = [];
+  const colors = ['#ffb300','#00bfa5','#7c4dff','#e53935','#43a047','#00e5ff','#ff6f00','#f06292'];
+  const shapes = ['rect','circle','diamond'];
+  for(let i=0;i<count;i++){
+    confettiPieces.push({
+      x: Math.random()*canvas.width,
+      y: -10 - Math.random()*200,
+      w: 6+Math.random()*10,
+      h: 8+Math.random()*14,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      shape: shapes[Math.floor(Math.random()*shapes.length)],
+      vx: (Math.random()-0.5)*4,
+      vy: 2+Math.random()*4,
+      rot: Math.random()*360,
+      rspeed: (Math.random()-0.5)*8,
+      opacity: 1
+    });
+  }
+  if(!confettiRunning){ confettiRunning=true; animateConfetti(); }
+}
+
+function animateConfetti(){
+  ctx2.clearRect(0,0,canvas.width,canvas.height);
+  confettiPieces = confettiPieces.filter(p=>p.opacity>0.05);
+  confettiPieces.forEach(p=>{
+    p.x += p.vx; p.y += p.vy; p.rot += p.rspeed;
+    p.vy += 0.08; // gravity
+    if(p.y > canvas.height*0.85) p.opacity -= 0.025;
+    ctx2.save();
+    ctx2.globalAlpha = p.opacity;
+    ctx2.translate(p.x, p.y);
+    ctx2.rotate(p.rot*Math.PI/180);
+    ctx2.fillStyle = p.color;
+    if(p.shape==='rect'){
+      ctx2.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    } else if(p.shape==='circle'){
+      ctx2.beginPath(); ctx2.arc(0,0,p.w/2,0,Math.PI*2); ctx2.fill();
+    } else {
+      ctx2.beginPath(); ctx2.moveTo(0,-p.h/2); ctx2.lineTo(p.w/2,0);
+      ctx2.lineTo(0,p.h/2); ctx2.lineTo(-p.w/2,0); ctx2.closePath(); ctx2.fill();
+    }
+    ctx2.restore();
+  });
+  if(confettiPieces.length>0) requestAnimationFrame(animateConfetti);
+  else confettiRunning=false;
+}
+
+function launchGemBurst(){
+  // Mini gem confetti only gold/cyan/purple
+  const mini=[];
+  const colors=['#ffb300','#00e5ff','#7c4dff','#fff'];
+  for(let i=0;i<30;i++){
+    mini.push({
+      x:canvas.width/2+(Math.random()-0.5)*100,
+      y:canvas.height*0.4+(Math.random()-0.5)*60,
+      w:5, h:5,
+      color:colors[Math.floor(Math.random()*colors.length)],
+      shape:'diamond',
+      vx:(Math.random()-0.5)*8,
+      vy:-4-Math.random()*5,
+      rot:Math.random()*360, rspeed:(Math.random()-0.5)*12,
+      opacity:1
+    });
+  }
+  confettiPieces.push(...mini);
+  if(!confettiRunning){ confettiRunning=true; animateConfetti(); }
+}
+
+</script>
+</body>
+</html>
